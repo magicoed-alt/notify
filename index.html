@@ -84,6 +84,17 @@
   #viewbar .circle{width:52px;height:52px}
   #viewbar svg{width:25px;height:25px}
 
+
+  /* ---------- janela de opções (arraste 2 dedos para baixo) ---------- */
+  #opts{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #opts.on{display:flex}
+  #opts .card{width:min(86%,320px);background:var(--ctl);color:var(--fg);border:.5px solid var(--bd);box-shadow:var(--sh);
+    border-radius:22px;padding:22px 20px 16px;text-align:center}
+  #opts h2{margin:0 0 14px;font-size:20px}
+  #opts .ver{font-size:17px;margin-bottom:18px;opacity:.85}
+  #opts button{width:100%;height:46px;border-radius:14px;background:var(--accent);color:#fff;font-size:17px;font-weight:600}
+
   /* toast só para testes (#teste na URL) */
   #dbg{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);background:#111;color:#8f8;
     font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;display:none;z-index:9;white-space:pre-wrap;word-break:break-all}
@@ -149,6 +160,8 @@
     </button>
   </div>
 
+  <div id="opts"><div class="card"><h2>Opções</h2><div class="ver" id="ver"></div><button id="optsClose">Fechar</button></div></div>
+
   <div id="dbg"></div>
 </div>
 
@@ -159,6 +172,7 @@
   /* =====================================================================
      CONFIGURAÇÃO — é só aqui que você mexe
      ===================================================================== */
+  var VERSAO = "1.1";   // número da versão (aparece em Opções: arraste 2 dedos para baixo)
   var CONFIG = {
     // Endereço do seu Inject
     url: "https://11z.co/_w/17794/selection",
@@ -193,7 +207,7 @@
     //   https://seusite/index.html?texto=Carla LS JACK
     // Use | no link para quebrar linha (a 1ª linha vira o título em negrito).
     // Link com ?texto= (vazio) abre a nota em branco.
-    textoInicial: "Carla LS JACK",
+    textoInicial: "25",
 
     // true = com texto pré-definido, a nota abre como nota já salva (modo leitura);
     // toque no texto para editar. false = abre direto no teclado.
@@ -362,6 +376,19 @@
     if (document.visibilityState === "hidden" && timer) flush();
   });
   window.addEventListener("pagehide", function(){ if (timer) flush(); });
+
+  /* ---------- janela de opções: arrastar 2 dedos para baixo em qualquer área ---------- */
+  var opts = $("opts");
+  $("ver").textContent = "Versão " + VERSAO;
+  var y0 = null;
+  function mediaY(t){ return (t[0].clientY + t[1].clientY) / 2; }
+  document.addEventListener("touchstart", function(e){ y0 = (e.touches.length === 2) ? mediaY(e.touches) : null; }, {passive:true});
+  document.addEventListener("touchmove", function(e){
+    if (y0 !== null && e.touches.length === 2 && mediaY(e.touches) - y0 > 70){ opts.classList.add("on"); y0 = null; }
+  }, {passive:true});
+  document.addEventListener("touchend", function(){ y0 = null; }, {passive:true});
+  $("optsClose").addEventListener("click", function(){ opts.classList.remove("on"); });
+  opts.addEventListener("click", function(e){ if (e.target === opts) opts.classList.remove("on"); });
 
   /* ---------- início ---------- */
   if (pre.trim()){
